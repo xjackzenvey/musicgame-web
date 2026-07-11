@@ -1,10 +1,11 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
+import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import type { ChartNote } from './types';
 
-const LANE_X=[-2.25,-.75,.75,2.25];
+const LANE_X=[-4.5,-1.5,1.5,4.5];
 const COLORS=['#14d9ff','#14d9ff','#ffad21','#ff3f9d'];
 function MovingNote({note,time}:{note:ChartNote;time:number}) {
   const group=useRef<THREE.Group>(null); const travel=3.2; const delta=note.time-time;
@@ -12,20 +13,22 @@ function MovingNote({note,time}:{note:ChartNote;time:number}) {
   useFrame(()=>{if(group.current){group.current.position.z=z;group.current.visible=visible;}});
   const length=note.type==='hold'?Math.max(.7,(note.duration??1)*2.8):.42;
   return <group ref={group} position={[LANE_X[note.lane],.18,z]}>
-    {note.type==='hold'?<mesh position={[0,.02,-length/2]}><boxGeometry args={[1.18,.07,length]}/><meshStandardMaterial color={COLORS[note.lane]} emissive={COLORS[note.lane]} emissiveIntensity={1.8} transparent opacity={.62}/></mesh>:null}
-    <RoundedBox args={[1.2,.22,.54]} radius={.12} smoothness={4}><meshStandardMaterial color={COLORS[note.lane]} emissive={COLORS[note.lane]} emissiveIntensity={2.4} metalness={.35} roughness={.25}/></RoundedBox>
+    {note.type==='hold'?<><mesh position={[0,.02,-length/2]}><boxGeometry args={[2.25,.07,length]}/><meshStandardMaterial color={COLORS[note.lane]} emissive={COLORS[note.lane]} emissiveIntensity={2.4} transparent opacity={.68}/></mesh><mesh position={[0,.01,-length/2]}><boxGeometry args={[2.65,.035,length+.35]}/><meshBasicMaterial color={COLORS[note.lane]} transparent opacity={.22} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh></>:null}
+    <mesh position={[0,-.02,0]}><boxGeometry args={[2.75,.035,.9]}/><meshBasicMaterial color={COLORS[note.lane]} transparent opacity={.38} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>
+    <RoundedBox args={[2.35,.24,.62]} radius={.14} smoothness={4}><meshStandardMaterial color={COLORS[note.lane]} emissive={COLORS[note.lane]} emissiveIntensity={3.2} metalness={.28} roughness={.18}/></RoundedBox>
   </group>;
 }
 function Highway({notes,time,pressed}:{notes:ChartNote[];time:number;pressed:Set<number>}) {
  return <>
   <ambientLight intensity={.65}/><directionalLight position={[0,5,2]} intensity={2}/>
   <group rotation={[-.06,0,0]}>
-   <mesh position={[0,-.05,-9]}><boxGeometry args={[6.4,.12,30]}/><meshStandardMaterial color="#070d16" metalness={.55} roughness={.62}/></mesh>
-   {[-3,-1.5,0,1.5,3].map(x=><mesh key={x} position={[x,.03,-9]}><boxGeometry args={[.035,.025,30]}/><meshBasicMaterial color="#63758f" transparent opacity={.65}/></mesh>)}
-   {LANE_X.map((x,i)=><mesh key={x} position={[x,.04,-.7]}><boxGeometry args={[1.42,.04,1.3]}/><meshBasicMaterial color={COLORS[i]} transparent opacity={pressed.has(i)?.55:.12}/></mesh>)}
-   <mesh position={[0,.11,-1.4]}><boxGeometry args={[6.7,.055,.065]}/><meshBasicMaterial color="#e7f7ff"/></mesh>
+   <mesh position={[0,-.05,-9]}><boxGeometry args={[12.8,.12,30]}/><meshStandardMaterial color="#050a12" metalness={.62} roughness={.5}/></mesh>
+   {[-6,-3,0,3,6].map(x=><group key={x}><mesh position={[x,.03,-9]}><boxGeometry args={[.045,.025,30]}/><meshBasicMaterial color="#7d91aa" transparent opacity={.72}/></mesh><mesh position={[x,.025,-9]}><boxGeometry args={[.16,.015,30]}/><meshBasicMaterial color="#32dfff" transparent opacity={.16} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh></group>)}
+   {LANE_X.map((x,i)=><mesh key={x} position={[x,.04,-.7]}><boxGeometry args={[2.86,.04,1.3]}/><meshBasicMaterial color={COLORS[i]} transparent opacity={pressed.has(i)?.62:.13} blending={THREE.AdditiveBlending}/></mesh>)}
+   <mesh position={[0,.11,-1.4]}><boxGeometry args={[13.2,.055,.08]}/><meshBasicMaterial color="#effcff"/></mesh>
+   <mesh position={[0,.09,-1.4]}><boxGeometry args={[13.8,.025,.28]}/><meshBasicMaterial color="#5ce9ff" transparent opacity={.38} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>
    {notes.map((n,i)=><MovingNote key={i} note={n} time={time}/>)}
   </group>
  </>;
 }
-export default function GameScene(props:{notes:ChartNote[];time:number;pressed:Set<number>}) { return <Canvas camera={{position:[0,5.2,7.2],fov:48}} onCreated={({camera})=>camera.lookAt(0,0,-7)} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}><Highway {...props}/></Canvas>; }
+export default function GameScene(props:{notes:ChartNote[];time:number;pressed:Set<number>}) { return <Canvas camera={{position:[0,5.2,7.2],fov:48}} onCreated={({camera})=>camera.lookAt(0,0,-7)} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}><Highway {...props}/><EffectComposer multisampling={0}><Bloom intensity={1.45} luminanceThreshold={.42} luminanceSmoothing={.32} mipmapBlur/><Vignette eskil={false} offset={.18} darkness={.72}/></EffectComposer></Canvas>; }
