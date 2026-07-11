@@ -1,0 +1,13 @@
+.result-transition{position:fixed;inset:0;overflow:hidden;background:#02060b;display:grid;place-items:center}
+.transition-beam{position:absolute;left:-15%;right:-15%;top:50%;height:2px;background:#b9f8ff;box-shadow:0 0 18px #32e5ff,0 0 70px #32e5ff;animation:beam-sweep 1.45s cubic-bezier(.65,0,.2,1) both}
+.transition-copy{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;animation:transition-copy 1.45s ease both}
+.transition-copy small{font-size:11px;letter-spacing:.35em;color:#75ecfb}
+.transition-copy strong{font:600 56px 'Barlow Condensed';letter-spacing:.16em}
+.transition-shutter{position:absolute;left:0;width:100%;height:50%;background:#06101a;z-index:2}
+.transition-shutter.top{top:0;animation:shutter-top 1.45s cubic-bezier(.7,0,.25,1) both}
+.transition-shutter.bottom{bottom:0;animation:shutter-bottom 1.45s cubic-bezier(.7,0,.25,1) both}
+@keyframes beam-sweep{0%{transform:translateY(0) scaleX(0);opacity:0}22%{transform:translateY(0) scaleX(1);opacity:1}72%{transform:translateY(0) scaleX(1);opacity:1}100%{transform:translateY(0) scaleX(.15);opacity:0}}
+@keyframes transition-copy{0%,24%{opacity:0;transform:scale(.92)}42%,72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+@keyframes shutter-top{0%,55%{transform:translateY(-100%)}100%{transform:translateY(0)}}
+@keyframes shutter-bottom{0%,55%{transform:translateY(100%)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.transition-beam,.transition-copy,.transition-shutter{animation-duration:.25s}}
