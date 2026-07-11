@@ -20,12 +20,12 @@ function Highway({notes,time,pressed}:{notes:ChartNote[];time:number;pressed:Set
  return <>
   <ambientLight intensity={.65}/><directionalLight position={[0,5,2]} intensity={2}/>
   <group rotation={[-.06,0,0]}>
-   <mesh position={[0,-.05,-11]}><boxGeometry args={[6.4,.12,22]}/><meshStandardMaterial color="#070d16" metalness={.55} roughness={.62}/></mesh>
-   {[-3,-1.5,0,1.5,3].map(x=><mesh key={x} position={[x,.03,-11]}><boxGeometry args={[.035,.025,22]}/><meshBasicMaterial color="#63758f" transparent opacity={.65}/></mesh>)}
-   {LANE_X.map((x,i)=><mesh key={x} position={[x,.04,-2.05]}><boxGeometry args={[1.42,.04,.82]}/><meshBasicMaterial color={COLORS[i]} transparent opacity={pressed.has(i)?.55:.12}/></mesh>)}
-   <mesh position={[0,.11,-2.45]}><boxGeometry args={[6.7,.055,.065]}/><meshBasicMaterial color="#e7f7ff"/></mesh>
+   <mesh position={[0,-.05,-9]}><boxGeometry args={[6.4,.12,30]}/><meshStandardMaterial color="#070d16" metalness={.55} roughness={.62}/></mesh>
+   {[-3,-1.5,0,1.5,3].map(x=><mesh key={x} position={[x,.03,-9]}><boxGeometry args={[.035,.025,30]}/><meshBasicMaterial color="#63758f" transparent opacity={.65}/></mesh>)}
+   {LANE_X.map((x,i)=><mesh key={x} position={[x,.04,-.7]}><boxGeometry args={[1.42,.04,1.3]}/><meshBasicMaterial color={COLORS[i]} transparent opacity={pressed.has(i)?.55:.12}/></mesh>)}
+   <mesh position={[0,.11,-1.4]}><boxGeometry args={[6.7,.055,.065]}/><meshBasicMaterial color="#e7f7ff"/></mesh>
    {notes.map((n,i)=><MovingNote key={i} note={n} time={time}/>)}
   </group>
  </>;
 }
-export default function GameScene(props:{notes:ChartNote[];time:number;pressed:Set<number>}) { return <Canvas camera={{position:[0,4.7,6.3],fov:48}} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}><Highway {...props}/></Canvas>; }
+export default function GameScene(props:{notes:ChartNote[];time:number;pressed:Set<number>}) { return <Canvas camera={{position:[0,5.2,7.2],fov:48}} onCreated={({camera})=>camera.lookAt(0,0,-7)} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}><Highway {...props}/></Canvas>; }

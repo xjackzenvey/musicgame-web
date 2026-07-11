@@ -3,10 +3,11 @@ import { Pause, Play, RotateCcw, Upload, X, Music2, Gauge, ChevronRight } from '
 import GameScene from './GameScene';
 import { formatTime, parseChart } from './chart';
 import type { Chart, HitResult, Screen } from './types';
+import demoChartData from './demo-chart.json';
 
 const KEYS=['a','s','k','l']; const EMPTY:HitResult={score:0,combo:0,maxCombo:0,perfect:0,great:0,miss:0};
 export default function App(){
- const [charts,setCharts]=useState<Chart[]>([]),[selected,setSelected]=useState<Chart|null>(null),[screen,setScreen]=useState<Screen>('library');
+ const [charts,setCharts]=useState<Chart[]>(()=>new URLSearchParams(location.search).has('demo')?[parseChart(demoChartData)]:[]),[selected,setSelected]=useState<Chart|null>(null),[screen,setScreen]=useState<Screen>('library');
  const [countdown,setCountdown]=useState(3),[time,setTime]=useState(0),[hits,setHits]=useState<HitResult>(EMPTY),[feedback,setFeedback]=useState(''),[error,setError]=useState('');
  const [pressed,setPressed]=useState<Set<number>>(new Set()); const audio=useRef(new Audio()); const startAt=useRef(0); const pausedAt=useRef(0); const raf=useRef(0); const judged=useRef(new Set<number>());
  const stop=()=>{cancelAnimationFrame(raf.current);audio.current.pause();};
