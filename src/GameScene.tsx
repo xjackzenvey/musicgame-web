@@ -7,18 +7,24 @@ import type { ChartNote } from './types';
 
 const LANE_X=[-4.5,-1.5,1.5,4.5];
 const COLORS=['#14d9ff','#14d9ff','#ffad21','#ff3f9d'];
-function MovingNote({note,time}:{note:ChartNote;time:number}) {
-  const group=useRef<THREE.Group>(null); const travel=3.2; const delta=note.time-time;
-  const p=1-delta/travel; const z=-20+p*17.6; const visible=delta< travel+.2 && delta>-.22;
+const TRAVEL_TIME=3.2;
+const TRAVEL_DISTANCE=18.6;
+const NOTE_SPEED=TRAVEL_DISTANCE/TRAVEL_TIME;
+const EMPTY_HOLDS=new Set<number>();
+function MovingNote({note,time,active}:{note:ChartNote;time:number;active:boolean}) {
+  const group=useRef<THREE.Group>(null); const delta=note.time-time;
+  const p=1-delta/TRAVEL_TIME; const z=-20+p*TRAVEL_DISTANCE;
+  const exitTime=(note.type==='hold'?(note.duration??0):0)+1.05;
+  const visible=delta<TRAVEL_TIME+.2 && delta>-exitTime;
   useFrame(()=>{if(group.current){group.current.position.z=z;group.current.visible=visible;}});
-  const length=note.type==='hold'?Math.max(.7,(note.duration??1)*2.8):.42;
+  const length=note.type==='hold'?Math.max(.7,(note.duration??1)*NOTE_SPEED):.42;
   return <group ref={group} position={[LANE_X[note.lane],.18,z]}>
     {note.type==='hold'?<><mesh position={[0,.02,-length/2]}><boxGeometry args={[2.25,.07,length]}/><meshStandardMaterial color={COLORS[note.lane]} emissive={COLORS[note.lane]} emissiveIntensity={2.4} transparent opacity={.68}/></mesh><mesh position={[0,.01,-length/2]}><boxGeometry args={[2.65,.035,length+.35]}/><meshBasicMaterial color={COLORS[note.lane]} transparent opacity={.22} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh></>:null}
     <mesh position={[0,-.02,0]}><boxGeometry args={[2.75,.035,.9]}/><meshBasicMaterial color={COLORS[note.lane]} transparent opacity={.38} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>
-    <RoundedBox args={[2.35,.24,.62]} radius={.14} smoothness={4}><meshStandardMaterial color={COLORS[note.lane]} emissive={COLORS[note.lane]} emissiveIntensity={3.2} metalness={.28} roughness={.18}/></RoundedBox>
+    <RoundedBox args={[2.35,.24,.62]} radius={.14} smoothness={4}><meshStandardMaterial color={active?'#ffffff':COLORS[note.lane]} emissive={COLORS[note.lane]} emissiveIntensity={active?5:3.2} metalness={.28} roughness={.18}/></RoundedBox>
   </group>;
 }
-function Highway({notes,time,pressed}:{notes:ChartNote[];time:number;pressed:Set<number>}) {
+function Highway({notes,time,pressed,activeHolds}:{notes:ChartNote[];time:number;pressed:Set<number>;activeHolds:Set<number>}) {
  return <>
   <ambientLight intensity={.65}/><directionalLight position={[0,5,2]} intensity={2}/>
   <group rotation={[-.06,0,0]}>
@@ -27,8 +33,8 @@ function Highway({notes,time,pressed}:{notes:ChartNote[];time:number;pressed:Set
    {LANE_X.map((x,i)=><mesh key={x} position={[x,.04,-.7]}><boxGeometry args={[2.86,.04,1.3]}/><meshBasicMaterial color={COLORS[i]} transparent opacity={pressed.has(i)?.62:.13} blending={THREE.AdditiveBlending}/></mesh>)}
    <mesh position={[0,.11,-1.4]}><boxGeometry args={[13.2,.055,.08]}/><meshBasicMaterial color="#effcff"/></mesh>
    <mesh position={[0,.09,-1.4]}><boxGeometry args={[13.8,.025,.28]}/><meshBasicMaterial color="#5ce9ff" transparent opacity={.38} blending={THREE.AdditiveBlending} depthWrite={false}/></mesh>
-   {notes.map((n,i)=><MovingNote key={i} note={n} time={time}/>)}
+   {notes.map((n,i)=><MovingNote key={i} note={n} time={time} active={activeHolds.has(i)||(n.type==='hold'&&pressed.has(n.lane)&&time>=n.time&&time<=n.time+(n.duration??0))}/>)}
   </group>
  </>;
 }
-export default function GameScene(props:{notes:ChartNote[];time:number;pressed:Set<number>}) { return <Canvas camera={{position:[0,5.2,7.2],fov:48}} onCreated={({camera})=>camera.lookAt(0,0,-7)} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}><Highway {...props}/><EffectComposer multisampling={0}><Bloom intensity={1.45} luminanceThreshold={.42} luminanceSmoothing={.32} mipmapBlur/><Vignette eskil={false} offset={.18} darkness={.72}/></EffectComposer></Canvas>; }
+export default function GameScene({activeHolds=EMPTY_HOLDS,...props}:{notes:ChartNote[];time:number;pressed:Set<number>;activeHolds?:Set<number>}) { return <Canvas camera={{position:[0,5.2,7.2],fov:48}} onCreated={({camera})=>camera.lookAt(0,0,-7)} dpr={[1,1.5]} gl={{antialias:true,alpha:true}}><Highway {...props} activeHolds={activeHolds}/><EffectComposer multisampling={0}><Bloom intensity={1.45} luminanceThreshold={.42} luminanceSmoothing={.32} mipmapBlur/><Vignette eskil={false} offset={.18} darkness={.72}/></EffectComposer></Canvas>; }
